@@ -1,0 +1,22 @@
+name: flutter_motion_gate
+description: One place that tells every animation whether it may run. Combines app lifecycle, the system reduce-motion setting and a manual switch, and mutes the tickers below it.
+version: 1.0.0
+homepage: https://romanticdeveloper.com
+repository: https://github.com/minhhung2556/romantic_project_flutter_motion_gate
+topics:
+  - animation
+  - accessibility
+  - lifecycle
+
+environment:
+  sdk: ^3.13.0
+  flutter: ">=3.47.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
