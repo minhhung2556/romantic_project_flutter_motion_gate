@@ -416,6 +416,7 @@ void main() {
       await tester.pumpWidget(
         _app(
           const MotionGate(
+            muteTickers: true,
             policy: MotionGatePolicy(pauseWhenInactive: true),
             child: _Spinner(),
           ),
@@ -438,7 +439,13 @@ void main() {
 
     testWidgets('a manual switch mutes tickers', (tester) async {
       Widget build(bool enabled) =>
-          _app(MotionGate(enabled: enabled, child: const _Spinner()));
+          _app(
+            MotionGate(
+              enabled: enabled,
+              muteTickers: true,
+              child: const _Spinner(),
+            ),
+          );
       await tester.pumpWidget(build(true));
       final spinner = tester.state<_SpinnerState>(find.byType(_Spinner));
       await tester.pump();
@@ -450,15 +457,9 @@ void main() {
       expect(await advance(tester, spinner), isNot(0));
     });
 
-    testWidgets('muteTickers: false leaves tickers running', (tester) async {
+    testWidgets('leaves tickers running by default', (tester) async {
       await tester.pumpWidget(
-        _app(
-          const MotionGate(
-            enabled: false,
-            muteTickers: false,
-            child: _Spinner(),
-          ),
-        ),
+        _app(const MotionGate(enabled: false, child: _Spinner())),
       );
       final spinner = tester.state<_SpinnerState>(find.byType(_Spinner));
       await tester.pump();
@@ -467,6 +468,31 @@ void main() {
   });
 
   group('MotionGate nesting', () {
+    testWidgets('a nested gate mutes only its own subtree', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          const MotionGate(
+            enabled: false,
+            child: Column(
+              children: [
+                _Spinner(),
+                MotionGate(muteTickers: true, child: _Spinner()),
+              ],
+            ),
+          ),
+        ),
+      );
+      final spinners = tester
+          .stateList<_SpinnerState>(find.byType(_Spinner))
+          .toList();
+      await tester.pump();
+      final before = spinners.map((s) => s.controller.value).toList();
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(spinners[0].controller.value, isNot(before[0]));
+      expect(spinners[1].controller.value, before[1]);
+    });
+
     testWidgets('a nested gate inherits reasons from the gate above',
         (tester) async {
       MotionGateState? inner;

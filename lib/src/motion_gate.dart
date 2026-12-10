@@ -15,9 +15,13 @@ final ValueNotifier<MotionGateState> _alwaysRunning =
 /// Decides whether animations below it may run.
 ///
 /// The gate closes when the app leaves the foreground, when the system asks
-/// for reduced motion, or when [enabled] is false. By default it also mutes
-/// every ticker below it with a [TickerMode], so an `AnimationController`
-/// stops and resumes without any change to its widget.
+/// for reduced motion, or when [enabled] is false.
+///
+/// With `muteTickers: true` it also mutes every ticker below it with a
+/// [TickerMode], so an `AnimationController` stops and resumes without any
+/// change to its widget. This is off by default: a muted ticker never
+/// finishes, so muting a whole app would freeze route transitions, ink
+/// splashes and switches. Mute only the decorative subtrees.
 ///
 /// Gates can be nested. A nested gate is closed whenever any gate above it is
 /// closed, and it can add its own reasons.
@@ -33,7 +37,7 @@ class MotionGate extends StatefulWidget {
     required this.child,
     this.policy = const MotionGatePolicy(),
     this.enabled = true,
-    this.muteTickers = true,
+    this.muteTickers = false,
   });
 
   /// The subtree the gate applies to.
@@ -46,7 +50,9 @@ class MotionGate extends StatefulWidget {
   /// [MotionGateReason.manual].
   final bool enabled;
 
-  /// Whether to wrap [child] in a [TickerMode] that follows the gate.
+  /// Whether to wrap [child] in a [TickerMode] that follows the gate. A nested
+  /// gate with this set mutes its own subtree, and also closes with the
+  /// reasons of the gates above it.
   final bool muteTickers;
 
   /// Whether animations may run here. Rebuilds the caller only when this

@@ -79,7 +79,9 @@ class DemoPage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          const SpinnerCard(),
+          // Only this decorative card has its tickers muted. The switches above
+          // keep animating while the gate is closed.
+          const MotionGate(muteTickers: true, child: SpinnerCard()),
           const SizedBox(height: 12),
           const ClocksCard(),
           const SizedBox(height: 12),
@@ -140,8 +142,8 @@ class StatusCard extends StatelessWidget {
   }
 }
 
-/// A repeating controller. The gate mutes its ticker, so nothing changes in
-/// this widget.
+/// A repeating controller. A nested `MotionGate(muteTickers: true)` mutes its
+/// ticker, so nothing changes in this widget while the gate is closed.
 class SpinnerCard extends StatefulWidget {
   const SpinnerCard({super.key});
 
@@ -171,7 +173,7 @@ class _SpinnerCardState extends State<SpinnerCard>
           child: const Icon(Icons.sync, size: 36),
         ),
         title: const Text('AnimationController'),
-        subtitle: const Text('Its ticker is muted by the gate'),
+        subtitle: const Text('Muted by a nested gate'),
       ),
     );
   }
